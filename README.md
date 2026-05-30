@@ -1,203 +1,95 @@
-# 🎨 Digital Scrapboard
+# Digital Scrapboard — Static MVP
 
-> An artistic, freeform canvas for creating and sharing handwritten notes, images, and visual connections. Sticky notes meets evidence board.
+A fresh static architecture for the digital scrapboard MVP using Astro and Supabase.
 
-## ✨ Features
+This repository has been reset to keep only the spec artifacts, agent files, and the new Astro static site implementation.
 
-- **📝 Typed & Handwritten Notes** — Create sticky notes or draw directly on canvas
-- **🖼️ Image Upload** — Add images and reposition freely
-- **🔗 Visual Connections** — Draw lines between elements to show relationships
-- **🎨 Artistic Themes** — Choose from multiple background styles (sticky notes, kraft paper, postcards)
-- **🔄 Real-time Sync** — Cross-tab synchronization via Supabase Realtime
-- **🔐 Secure Sharing** — Generate read-only share links for collaboration
-- **📱 Responsive Design** — Works on desktop, tablet, and mobile
-- **♿ Accessible** — WCAG 2.1 AA compliant
+## What’s Included
 
-## 🚀 Quick Start
+- **Static-first stack**: Astro with React islands for client-side interactivity
+- **Authentication**: Email/password auth using Supabase
+- **Main feature**: Create, position, style, and upload notes on a freeform board
+- **Responsive UI**: Desktop and mobile-first layout
+- **Data persistence**: Supabase PostgreSQL for boards and notes
+- **Image support**: Upload images to Supabase Storage
+
+## Local Development
 
 ### Prerequisites
 
-- **Node.js** 20+ ([download](https://nodejs.org/))
-- **npm** 10+ (bundled with Node.js)
-- **Supabase account** ([sign up](https://supabase.com)) — **optional for local development**
+- Node.js 20+ and npm
+- Supabase project or local Supabase CLI
 
-### Installation
+### Setup
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd digital-scrapboard
-   ```
+1. Install dependencies
 
-2. **Install dependencies**
-   ```bash
-   cd frontend
-   npm install
-   cd ..
-   ```
+```bash
+npm install
+```
 
-3. **Set up environment variables**
+2. Create `.env` from the example
 
-   **Option A: Local Supabase (Recommended for Development)**
-   ```bash
-   # Initialize local Supabase
-   npx supabase init
-   npx supabase start
-   
-   # Copy example env file
-   cp .env.example frontend/.env.local
-   
-   # Update frontend/.env.local with values from supabase start output:
-   # PUBLIC_SUPABASE_URL=http://localhost:54321
-   # PUBLIC_SUPABASE_ANON_KEY=<from output>
-   # SUPABASE_SERVICE_ROLE_KEY=<from output>
-   ```
+```bash
+copy .env.example .env
+```
 
-   **Option B: Hosted Supabase**
-   ```bash
-   cp .env.example frontend/.env.local
-   
-   # Edit frontend/.env.local with your Supabase project credentials from:
-   # https://app.supabase.com/project/[YOUR-PROJECT]/settings/api
-   ```
+3. Populate `.env` with your Supabase project values
 
-4. **Verify environment setup**
-   ```bash
-   # PowerShell
-   ./scripts/verify-env.ps1
-   
-   # Bash
-   bash scripts/verify-env.sh
-   ```
+- `PUBLIC_SUPABASE_URL`
+- `PUBLIC_SUPABASE_ANON_KEY`
 
-5. **Start development server**
-   ```bash
-   cd frontend
-   npm run dev
-   
-   # Open http://localhost:5173 in your browser
-   ```
+> The service role key is included for completeness but should only be used in server-side scripts if needed.
 
-## 📂 Project Structure
+4. Start the Astro dev server
+
+```bash
+npm run dev
+```
+
+5. Open the app in your browser at `http://localhost:3000`
+
+## Database Setup
+
+The repository includes Supabase migration files under `supabase/migrations/`:
+
+- `20260530000001_initial_schema.sql` — Create boards and notes schema
+- `20260530000002_storage_bucket.sql` — Create the `images` storage bucket
+
+Apply these migrations in your Supabase project or local Supabase instance.
+
+## Project Structure
 
 ```
-digital-scrapboard/
-├── frontend/                    # SvelteKit application
-│   ├── src/
-│   │   ├── routes/             # SvelteKit routes & pages
-│   │   ├── components/         # Svelte components
-│   │   ├── lib/
-│   │   │   ├── server/        # Server-side utilities
-│   │   │   └── schemas.ts     # Zod validation schemas
-│   │   ├── stores/             # Svelte reactive stores
-│   │   └── styles/             # CSS & theme styles
-│   ├── tests/
-│   │   ├── unit/              # Unit tests (Vitest)
-│   │   ├── integration/        # Integration tests
-│   │   └── e2e/               # End-to-end tests (Playwright)
-│   ├── package.json            # Frontend dependencies
-│   ├── vite.config.ts          # Vite build config
-│   ├── vitest.config.ts        # Vitest config
-│   ├── playwright.config.ts    # Playwright config
-│   └── .env.local              # Local environment variables
+./
+├── src/
+│   ├── components/            # React client components
+│   ├── data/                  # Theme and UI configuration
+│   ├── lib/                   # Supabase client helper
+│   ├── pages/                 # Astro pages
+│   └── styles/                # Global CSS
 ├── supabase/
-│   ├── migrations/             # Database migrations
-│   ├── functions/              # Edge functions
-│   └── storage/                # Storage bucket config
-├── scripts/
-│   ├── verify-env.sh          # Environment verification (Bash)
-│   └── verify-env.ps1         # Environment verification (PowerShell)
-├── .github/
-│   └── workflows/
-│       └── ci-cd.yml          # GitHub Actions pipeline
-├── .gitignore                  # Git ignore rules
-├── .dockerignore                # Docker ignore rules
-└── README.md                   # This file
+│   └── migrations/            # Database schema files
+├── package.json              # Astro project config
+├── astro.config.mjs          # Astro static site config
+├── tsconfig.json             # TypeScript compiler config
+├── .env.example              # Supabase env variable template
+└── README.md                 # Project documentation
 ```
 
-## 💻 Development
+## Scripts
 
-### Running the Development Server
+- `npm run dev` — Start local dev server
+- `npm run build` — Build static site
+- `npm run preview` — Preview production build
+- `npm run format` — Format files with Prettier
+- `npm run typecheck` — Run TypeScript checks
 
-```bash
-cd frontend
-npm run dev -- --host
-```
+## Notes
 
-Access at `http://localhost:5173` (or the URL shown in terminal)
-
-### Building for Production
-
-```bash
-cd frontend
-npm run build
-
-# Preview production build
-npm run preview
-```
-
-Build output goes to `frontend/.svelte-kit/output/`
-
-### Code Quality
-
-```bash
-# Type checking
-npm run check
-
-# Continuous type checking
-npm run check:watch
-
-# Linting
-npm run lint
-
-# Auto-fix linting issues
-npm run lint:fix
-
-# Format code
-npm run format
-
-# Format check (without changes)
-npm run format -- --check
-```
-
-## 🧪 Testing
-
-### Unit Tests
-
-```bash
-cd frontend
-
-# Run tests in watch mode
-npm run test
-
-# Run tests once (CI mode)
-npm run test:run
-
-# View test UI dashboard
-npm run test:ui
-```
-
-### End-to-End Tests
-
-```bash
-cd frontend
-
-# Run E2E tests
-npm run test:e2e
-
-# Run E2E tests with UI
-npm run test:e2e:ui
-
-# Run specific test file
-npm run test:e2e -- example.spec.ts
-```
-
-### Test File Locations
-
-- Unit tests: `frontend/tests/unit/`
-- Integration tests: `frontend/tests/integration/`
-- E2E tests: `frontend/tests/e2e/`
-- Performance tests: `frontend/tests/performance/`
+- The current MVP focuses on core auth and board note creation.
+- The implementation uses Astro static rendering and React to hydrate the interactive board.
+- The Supabase backend is used for auth, persistent boards, notes, and image uploads.
 
 ## 🔌 Database
 

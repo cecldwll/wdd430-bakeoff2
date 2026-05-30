@@ -1,0 +1,42 @@
+---
+import AuthApp from '../components/AuthApp';
+import '../styles/global.css';
+---
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Digital Scrapboard</title>
+    <meta
+      name="description"
+      content="Static Astro MVP for a digital scrapboard with Supabase auth and note collaboration."
+    />
+  </head>
+  <body>
+    <script>document.documentElement.classList.add('js-ready')</script>
+    <main class="page-shell">
+      <section class="hero-panel">
+        <div>
+          <span class="eyebrow">Digital Scrapboard</span>
+          <h1>Build an artistic idea board with static rendering and client-side interactivity.</h1>
+          <p>
+            Sign up, log in, and start arranging notes and images on your own creative board.
+            The app is built as a static Astro site with Supabase authentication and data storage.
+          </p>
+        </div>
+      </section>
+
+      <section class="app-panel">
+        <div class="app-fallback">
+          <p class="fallback-title">Your interactive board will appear here.</p>
+          <p>
+            This page uses client-side hydration for authentication and the board experience.
+            Run the app locally with <code>npm run dev</code> and open the site in your browser.
+          </p>
+        </div>
+        <AuthApp client:load />
+      </section>
+    </main>
+  </body>
+</html>
