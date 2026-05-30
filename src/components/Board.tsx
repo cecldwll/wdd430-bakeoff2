@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { themeOptions } from '../data/themes';
 
@@ -13,6 +13,15 @@ export default function Board({ user, onSignOut }: { user: any; onSignOut: () =>
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const currentDrag = useRef<{ noteId: string; startX: number; startY: number; left: number; top: number } | null>(null);
+  const titleSaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const saveBoardTitle = useCallback(
+    async (title: string) => {
+      if (!boardId || !supabase) return;
+      await supabase.from('boards').update({ title }).eq('id', boardId);
+    },
+    [boardId]
+  );
 
   const boardName = useMemo(() => boardTitle || 'My Scrapboard', [boardTitle]);
 
@@ -206,11 +215,35 @@ export default function Board({ user, onSignOut }: { user: any; onSignOut: () =>
     window.removeEventListener('pointerup', dragEnd);
   };
 
-  const handleTitleChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    setBoardTitle(event.target.value);
-    if (!boardId) return;
-    await supabase.from('boards').update({ title: event.target.value }).eq('id', boardId);
-  };
+  const handleTitleChange = useCallback((event: React.ChangeEvent<HTMLInputElement>) => {
+    const title = event.target.value;
+    setBoardTitle(title);
+    if (titleSaveTimeoutRef.current) {
+      window.clearTimeout(titleSaveTimeoutRef.current);
+    }
+    titleSaveTimeoutRef.current = window.setTimeout(() => {
+      saveBoardTitle(title);
+      titleSaveTimeoutRef.current = null;
+    }, 650);
+  }, [saveBoardTitle]);
+
+  const handleTitleBlur = useCallback(() => {
+    if (titleSaveTimeoutRef.current) {
+      window.clearTimeout(titleSaveTimeoutRef.current);
+      titleSaveTimeoutRef.current = null;
+    }
+    if (boardTitle) {
+      saveBoardTitle(boardTitle);
+    }
+  }, [boardTitle, saveBoardTitle]);
+
+  useEffect(() => {
+    return () => {
+      if (titleSaveTimeoutRef.current) {
+        window.clearTimeout(titleSaveTimeoutRef.current);
+      }
+    };
+  }, []);
 
   return (
     <section className="board-shell">
@@ -229,7 +262,7 @@ export default function Board({ user, onSignOut }: { user: any; onSignOut: () =>
       <div className="board-actions-panel">
         <label className="small-label">
           Board title
-          <input value={boardTitle} onChange={handleTitleChange} />
+          <input value={boardTitle} onChange={handleTitleChange} onBlur={handleTitleBlur} />
         </label>
 
         <div className="field-row">
@@ -282,7 +315,12 @@ export default function Board({ user, onSignOut }: { user: any; onSignOut: () =>
             onPointerDown={(event) => startDrag(event, note)}
           >
             {note.image_url ? (
-              <img src={note.image_url} alt={note.content ?? 'Uploaded note image'} />
+              <img
+                src={note.image_url}
+                alt={note.content ?? 'Uploaded note image'}
+                loading="lazy"
+                decoding="async"
+              />
             ) : (
               <div className="note-content">{note.content || 'Empty note'}</div>
             )}
